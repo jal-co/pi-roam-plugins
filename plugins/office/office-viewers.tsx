@@ -1076,11 +1076,11 @@ export function OfficePresentationViewer({ file, onStatus, shareFile }: OfficeVi
 		return hits;
 	}, [loaded, searchQuery]);
 
-	useEffect(() => {
-		if (matchingSlides.length > 0 && !matchingSlides.includes(clampedSlideIndex)) {
-			setSlideIndex(matchingSlides[0]!);
-		}
-	}, [matchingSlides, clampedSlideIndex, setSlideIndex]);
+	const showFirstMatch = useEffectEvent((matches: readonly number[]) => {
+		if (matches.length > 0 && !matches.includes(clampedSlideIndex)) setSlideIndex(matches[0]!);
+	});
+	// Only when the matches change, so a reader can still turn to a slide without one.
+	useEffect(() => showFirstMatch(matchingSlides), [matchingSlides]);
 
 	const boundSlideIndex = (index: number) => Math.max(0, Math.min(totalSlides - 1, index));
 	const moveSlide = (step: number) => setSlideIndex((index) => boundSlideIndex(index + step));

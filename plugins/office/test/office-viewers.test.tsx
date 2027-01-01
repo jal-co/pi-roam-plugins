@@ -768,6 +768,12 @@ it("keeps DOCX toggles and text matches in the sanitized shadow tree and preserv
 	assert.equal(number.value, "1");
 	assert.equal(outline?.querySelector("mark")?.textContent, "Opening");
 	assert.ok(deck.getByText("1 slide"));
+	await page.user.click(next);
+	await new Promise((settled) => setTimeout(settled, 100));
+	assert.equal(number.value, "2", "a reader can turn to a slide without a match");
+	await page.user.click(deck.getByRole("button", { name: "Clear search" }));
+	await page.user.type(deckFind, "Opening");
+	await waitFor(() => assert.equal(number.value, "1", "a new search shows its first match"));
 	await page.user.click(deck.getByRole("button", { name: "Clear search" }));
 	await page.user.keyboard("{ArrowRight}");
 	assert.equal(number.value, "1", "an arrow in the search box does not turn the slide");
